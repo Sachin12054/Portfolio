@@ -1,125 +1,307 @@
-
-import React, { useRef } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  ArrowRight,
+  ChevronDown,
+  Github,
+  Linkedin,
+  Mail,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ArrowRightIcon, Download, Sparkles } from 'lucide-react';
+import ErrorBoundary from '@/components/ErrorBoundary';
+import ResumeButton from '@/components/ResumeButton';
+import HeroVisualFallback from '@/components/hero/HeroVisualFallback';
+import { profile } from '@/data/profile';
 
-const HeroSection = () => {
-  const imageCardRef = useRef<HTMLDivElement>(null);
-  const glareRef = useRef<HTMLDivElement>(null);
+gsap.registerPlugin(ScrollTrigger);
 
-  const handleImageMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!imageCardRef.current || !glareRef.current) {
-      return;
-    }
+const HeroCanvas3D = React.lazy(() => import('@/components/hero/HeroCanvas3D'));
 
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
+function hasWebGLSupport(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+    );
+  } catch {
+    return false;
+  }
+}
 
-    const rotateY = (px - 0.5) * 16;
-    const rotateX = (0.5 - py) * 14;
-    const moveX = (px - 0.5) * 10;
-    const moveY = (py - 0.5) * 10;
+interface RevealLineProps {
+  text: string;
+  baseDelay: number;
+  className?: string;
+  perCharGradient?: boolean;
+}
 
-    imageCardRef.current.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(${moveX.toFixed(2)}px, ${moveY.toFixed(2)}px, 0)`;
-
-    glareRef.current.style.opacity = '1';
-    glareRef.current.style.background = `radial-gradient(circle at ${Math.round(px * 100)}% ${Math.round(py * 100)}%, rgba(255, 255, 255, 0.3) 0%, rgba(34, 211, 238, 0.15) 22%, rgba(255, 255, 255, 0) 55%)`;
-  };
-
-  const handleImageMouseLeave = () => {
-    if (!imageCardRef.current || !glareRef.current) {
-      return;
-    }
-
-    imageCardRef.current.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
-    glareRef.current.style.opacity = '0';
-  };
+const CharacterRevealLine = ({
+  text,
+  baseDelay,
+  className = '',
+  perCharGradient = false,
+}: RevealLineProps) => {
+  const chars = Array.from(text);
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-[#090a16] via-[#0d1222] to-[#0a0a14]">
-      <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
-      <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl" />
-      <div className="absolute inset-0 cyber-grid opacity-25" />
+    <span
+      className="block whitespace-nowrap overflow-hidden py-1"
+      aria-hidden="true"
+    >
+      {chars.map((char, index) => {
+        const ratio =
+          chars.length > 1 ? Math.round((index / (chars.length - 1)) * 100) : 0;
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-12 px-6 pt-24 md:px-10 lg:flex-row lg:justify-between">
-        <div className="max-w-3xl lg:w-1/2">
-          <div className="mb-4 inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-500/10 px-4 py-1 text-sm text-cyan-300">
-            <Sparkles className="mr-2 h-4 w-4" />
-            Computer Science (AI) Student
-          </div>
+        return (
+          <span
+            key={`${text}-${index}`}
+            className="inline-block overflow-hidden align-bottom"
+          >
+            <motion.span
+              initial={{ y: '108%', opacity: 0 }}
+              animate={{ y: '0%', opacity: 1 }}
+              transition={{
+                duration: 0.55,
+                delay: baseDelay + index * 0.028,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              style={
+                perCharGradient
+                  ? {
+                      backgroundImage:
+                        'linear-gradient(105deg, #F8FAFC 0%, #7DD3FC 30%, #38BDF8 55%, #A78BFA 82%, #22D3EE 100%)',
+                      backgroundSize: `${chars.length * 100}% 100%`,
+                      backgroundPosition: `${ratio}% 50%`,
+                    }
+                  : undefined
+              }
+              className={`inline-block will-change-transform ${
+                char === ' ' ? 'w-[0.26em]' : ''
+              } ${
+                perCharGradient ? 'bg-clip-text text-transparent' : ''
+              } ${className}`}
+            >
+              {char === ' ' ? '\u00A0' : char}
+            </motion.span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
 
-          <h1 className="text-4xl font-bold leading-tight text-white md:text-6xl">
-            Building practical AI and full-stack products for real-world problems.
-          </h1>
+const HeroSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const visualWrapRef = useRef<HTMLDivElement>(null);
+  const [enable3D, setEnable3D] = useState(false);
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
-            Focused on AI-powered apps, scalable backend systems, and strong engineering fundamentals in DSA, OS, DBMS, and Computer Networks.
-          </p>
+  useEffect(() => {
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (!reducedMotion && hasWebGLSupport()) {
+      setEnable3D(true);
+    }
+  }, []);
 
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Button asChild size="lg" className="rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-8 text-white hover:from-cyan-600 hover:to-blue-700">
-              <a href="#projects" className="flex items-center">
-                View Featured Projects
-                <ArrowRightIcon className="ml-2 h-4 w-4" />
-              </a>
-            </Button>
+  useEffect(() => {
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (reducedMotion || !sectionRef.current || !visualWrapRef.current) {
+      return;
+    }
 
-            <Button asChild size="lg" variant="outline" className="rounded-full border-white/30 bg-black/30 px-8 text-white hover:bg-white/10">
+    const ctx = gsap.context(() => {
+      gsap.to(visualWrapRef.current, {
+        y: 36,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.8,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="home"
+      className="relative flex min-h-screen items-center overflow-hidden bg-[#070910] pb-16 pt-28 sm:pb-20 sm:pt-32"
+    >
+      {/* Subtle Ambient Background & Typography Lighting */}
+      <div className="pointer-events-none absolute inset-0 subtle-grid-bg opacity-40" />
+      <div className="pointer-events-none absolute -left-24 top-16 h-[420px] w-[420px] animate-mesh-shift rounded-full bg-sky-500/14 blur-[140px]" />
+      <div className="pointer-events-none absolute bottom-10 right-[8%] h-96 w-96 animate-mesh-shift rounded-full bg-violet-500/12 blur-[140px]" />
+
+      <div className="container relative z-20 mx-auto px-4 sm:px-6">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
+          {/* Left Column: Monumental Name & Brand Identity */}
+          <div className="relative z-20 lg:col-span-7">
+            {/* Subtle backlit glow behind name typography */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-10 top-4 -z-10 h-56 w-[90%] rounded-full bg-gradient-to-r from-sky-500/15 via-cyan-400/10 to-violet-500/15 blur-3xl"
+            />
+
+            {/* Monumental Two-Line Name */}
+            <h1
+              aria-label={profile.upperName}
+              className="font-display text-[2.6rem] font-extrabold uppercase leading-[0.94] tracking-[-0.035em] sm:text-6xl md:text-7xl lg:text-[4.35rem] xl:text-[5.25rem]"
+            >
+              <CharacterRevealLine
+                text={profile.heroNameLine1}
+                baseDelay={0.05}
+                className="text-slate-50 drop-shadow-[0_6px_32px_rgba(248,250,252,0.12)]"
+              />
+              <CharacterRevealLine
+                text={profile.heroNameLine2}
+                baseDelay={0.22}
+                perCharGradient
+                className="drop-shadow-[0_6px_32px_rgba(56,189,248,0.18)]"
+              />
+            </h1>
+
+            {/* Role Identity Line */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.52, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-6 flex items-center gap-3"
+            >
+              <span
+                aria-hidden="true"
+                className="h-[2px] w-8 shrink-0 rounded-full bg-gradient-to-r from-sky-400 to-violet-400"
+              />
+              <p className="font-mono text-xs font-semibold tracking-wider text-sky-300 sm:text-sm">
+                {profile.identity}
+              </p>
+            </motion.div>
+
+            {/* Professional Tagline */}
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-4 font-display text-xl font-semibold tracking-tight text-slate-100 sm:text-2xl"
+            >
+              {profile.tagline}
+            </motion.p>
+
+            {/* Concise Introduction */}
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg"
+            >
+              {profile.heroIntro}
+            </motion.p>
+
+            {/* Primary CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.82, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 flex flex-wrap items-center gap-3.5"
+            >
+              <Button
+                asChild
+                size="lg"
+                className="group rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-6 font-semibold text-slate-950 shadow-glow-sky transition-all duration-200 hover:-translate-y-0.5 hover:from-sky-400 hover:to-cyan-300"
+              >
+                <a href="#projects">
+                  Explore Projects
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </a>
+              </Button>
+
+              <ResumeButton
+                variant="outline"
+                size="lg"
+                label="Download Resume"
+                className="rounded-xl border-slate-700/80 bg-[#0B1020]/85 px-6 text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400/50 hover:bg-slate-900"
+              />
+            </motion.div>
+
+            {/* Social Links */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.92 }}
+              className="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-6"
+            >
               <a
-                href="https://drive.google.com/file/d/1NWTgr20HE6SP8oFQE3BWH4bsj_4TQVy-/view?usp=drive_link"
+                href={profile.contact.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center"
+                aria-label="GitHub profile"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1020]/90 px-3.5 py-2 text-xs font-medium text-slate-300 transition-all hover:-translate-y-0.5 hover:border-sky-400/50 hover:text-sky-300"
               >
-                <Download className="mr-2 h-4 w-4" />
-                Resume PDF
+                <Github className="h-4 w-4" />
+                <span>GitHub</span>
               </a>
-            </Button>
+              <a
+                href={profile.contact.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1020]/90 px-3.5 py-2 text-xs font-medium text-slate-300 transition-all hover:-translate-y-0.5 hover:border-violet-400/50 hover:text-violet-300"
+              >
+                <Linkedin className="h-4 w-4" />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={`mailto:${profile.contact.email}`}
+                aria-label="Email Kishore Sachin J G"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1020]/90 px-3.5 py-2 text-xs font-medium text-slate-300 transition-all hover:-translate-y-0.5 hover:border-cyan-400/50 hover:text-cyan-300"
+              >
+                <Mail className="h-4 w-4" />
+                <span>Email</span>
+              </a>
+            </motion.div>
           </div>
+
+          {/* Right Column: Complementary 3D Intelligence Core */}
+          <motion.div
+            ref={visualWrapRef}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.35 }}
+            className="relative z-10 lg:col-span-5"
+          >
+            {enable3D ? (
+              <ErrorBoundary fallback={<HeroVisualFallback />}>
+                <Suspense fallback={<HeroVisualFallback />}>
+                  <HeroCanvas3D />
+                </Suspense>
+              </ErrorBoundary>
+            ) : (
+              <HeroVisualFallback />
+            )}
+          </motion.div>
         </div>
 
-        <div className="relative hidden w-full max-w-xl lg:block lg:w-1/2">
-          <div className="animate-float-soft">
-            <div
-              ref={imageCardRef}
-              onMouseMove={handleImageMouseMove}
-              onMouseLeave={handleImageMouseLeave}
-              className="interactive-card group relative rounded-2xl border border-cyan-300/30 bg-black/40 p-2 shadow-[0_20px_60px_rgba(34,211,238,0.15)] backdrop-blur-sm"
-            >
-              <img
-                src="/assets/featured-visual.png"
-                alt="Featured portfolio visual"
-                className="h-auto w-full rounded-xl"
-              />
-              <div ref={glareRef} className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-200" />
-              <div className="absolute -bottom-4 left-6 rounded-full border border-cyan-300/40 bg-cyan-500/20 px-3 py-1 text-xs text-cyan-200">
-                Featured Visual
-              </div>
-            </div>
-          </div>
-
-          <div className="absolute -left-8 top-8 h-20 w-20 rounded-full border border-white/20 bg-white/5 backdrop-blur-md" />
-          <div className="absolute -right-6 bottom-4 h-14 w-14 rounded-full border border-fuchsia-300/40 bg-fuchsia-500/20 backdrop-blur-md" />
+        {/* Scroll Prompt */}
+        <div className="mt-12 flex justify-center lg:mt-16">
+          <a
+            href="#about"
+            aria-label="Scroll to About section"
+            className="inline-flex flex-col items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-slate-500 transition-colors hover:text-sky-300"
+          >
+            <span>Scroll</span>
+            <ChevronDown className="h-4 w-4 animate-bounce" />
+          </a>
         </div>
       </div>
-
-      <style>{`
-        @keyframes float-soft {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-12px); }
-        }
-
-        .animate-float-soft {
-          animation: float-soft 6s ease-in-out infinite;
-        }
-
-        .interactive-card {
-          transform-style: preserve-3d;
-          transition: transform 160ms ease-out;
-          will-change: transform;
-        }
-      `}</style>
     </section>
   );
 };

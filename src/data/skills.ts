@@ -1,0 +1,87 @@
+import { SkillGroup } from '@/types/project';
+
+export const skillGroups: SkillGroup[] = [
+  {
+    id: 'programming',
+    title: 'Programming',
+    subtitle: 'Core languages used across backend engineering, machine learning, and web systems.',
+    iconName: 'code',
+    skills: [
+      { name: 'Python', context: 'Primary' },
+      { name: 'C++', context: 'DSA & Systems' },
+      { name: 'SQL', context: 'Relational Queries' },
+      { name: 'JavaScript', context: 'Web & Tooling' },
+      { name: 'HTML', context: 'Semantic DOM' },
+      { name: 'CSS', context: 'Layouts & Motion' },
+    ],
+  },
+  {
+    id: 'ai-ml',
+    title: 'AI / ML',
+    subtitle: 'Predictive modeling, contextual bandits, NLP embeddings, RAG, and speech/vision workflows.',
+    iconName: 'brain',
+    skills: [
+      { name: 'Machine Learning' },
+      { name: 'Deep Learning' },
+      { name: 'NLP' },
+      { name: 'LLMs' },
+      { name: 'RAG' },
+      { name: 'Scikit-learn' },
+      { name: 'TensorFlow' },
+      { name: 'PyTorch' },
+      { name: 'OpenCV' },
+    ],
+  },
+  {
+    id: 'backend',
+    title: 'Backend',
+    subtitle: 'RESTful API design, JWT & role-based permissions, and high-integrity transactional workflows.',
+    iconName: 'server',
+    skills: [
+      { name: 'Django' },
+      { name: 'Django REST Framework' },
+      { name: 'FastAPI' },
+      { name: 'Flask' },
+      { name: 'Node.js' },
+      { name: 'REST APIs' },
+    ],
+  },
+  {
+    id: 'databases',
+    title: 'Databases',
+    subtitle: 'Relational persistence, transactional operations, and real-time NoSQL synchronization.',
+    iconName: 'database',
+    skills: [
+      { name: 'PostgreSQL' },
+      { name: 'MySQL' },
+      { name: 'Firebase' },
+      { name: 'Firestore' },
+    ],
+  },
+  {
+    id: 'frontend-mobile',
+    title: 'Frontend & Mobile',
+    subtitle: 'Interactive TypeScript web experiences and cross-platform Expo React Native apps.',
+    iconName: 'smartphone',
+    skills: [
+      { name: 'React' },
+      { name: 'React Native' },
+      { name: 'Expo' },
+      { name: 'TypeScript' },
+    ],
+  },
+  {
+    id: 'cloud-tools',
+    title: 'Cloud & Tools',
+    subtitle: 'Infrastructure, messaging, containerization, and real-time communication tooling.',
+    iconName: 'cloud',
+    skills: [
+      { name: 'AWS' },
+      { name: 'AWS SQS' },
+      { name: 'Docker' },
+      { name: 'Git' },
+      { name: 'Linux' },
+      { name: 'WebSockets' },
+    ],
+  },
+];

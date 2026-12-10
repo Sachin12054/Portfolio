@@ -1,4 +1,3 @@
-
 import type { Config } from "tailwindcss";
 
 export default {
@@ -13,12 +12,17 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: "1.5rem",
       screens: {
-        "2xl": "1400px",
+        "2xl": "1280px",
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -53,13 +57,16 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        neon: {
-          blue: "#1EAEDB",
-          magenta: "#D946EF",
+        surface: {
+          base: "#070910",
+          secondary: "#0B1020",
+          card: "#111827",
+        },
+        brand: {
+          sky: "#38BDF8",
+          violet: "#8B5CF6",
           cyan: "#22D3EE",
         },
-        dark: "#121212",
-        darker: "#0A0A0A",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -75,67 +82,25 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "float": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-10px)" },
+        "mesh-shift": {
+          "0%, 100%": { transform: "translate3d(0, 0, 0) scale(1)" },
+          "50%": { transform: "translate3d(2%, -2%, 0) scale(1.04)" },
         },
-        "glow": {
-          "0%, 100%": { filter: "drop-shadow(0 0 5px currentColor)" },
-          "50%": { filter: "drop-shadow(0 0 15px currentColor)" },
-        },
-        "typing": {
-          "from": { width: "0" },
-          "to": { width: "100%" },
-        },
-        "blink": {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0" },
-        },
-        "pulse": {
-          "0%, 100%": { opacity: "1", transform: "scale(1)" },
-          "50%": { opacity: "0.85", transform: "scale(1.05)" },
-        },
-        "scale-up": {
-          "0%": { transform: "scale(0.8)", opacity: "0" },
-          "100%": { transform: "scale(1)", opacity: "1" },
-        },
-        "fade-in-left": {
-          "0%": { transform: "translateX(-20px)", opacity: "0" },
-          "100%": { transform: "translateX(0)", opacity: "1" },
-        },
-        "fade-in-right": {
-          "0%": { transform: "translateX(20px)", opacity: "0" },
-          "100%": { transform: "translateX(0)", opacity: "1" },
-        },
-        "charge-up": {
-          "0%": { width: "0%" },
-          "100%": { width: "var(--final-width)" },
+        "text-gradient": {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "float": "float 6s ease-in-out infinite",
-        "float-slow": "float 8s ease-in-out infinite",
-        "float-fast": "float 4s ease-in-out infinite",
-        "glow": "glow 2s ease-in-out infinite",
-        "typing": "typing 3.5s steps(40, end)",
-        "blink": "blink 0.7s step-end infinite",
-        "pulse": "pulse 2s ease-in-out infinite",
-        "scale-up": "scale-up 0.5s ease-out forwards",
-        "fade-in-left": "fade-in-left 0.7s ease-out forwards",
-        "fade-in-right": "fade-in-right 0.7s ease-out forwards",
-        "charge-up": "charge-up 1s ease-out forwards",
-      },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "cyber-grid": "linear-gradient(rgba(16, 16, 28, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 16, 28, 0.5) 1px, transparent 1px)",
+        "mesh-shift": "mesh-shift 16s ease-in-out infinite",
+        "text-gradient": "text-gradient 8s ease-in-out infinite",
       },
       boxShadow: {
-        "neon-blue": "0 0 5px #1EAEDB, 0 0 20px rgba(30, 174, 219, 0.5)",
-        "neon-magenta": "0 0 5px #D946EF, 0 0 20px rgba(217, 70, 239, 0.5)",
-        "neon-cyan": "0 0 5px #22D3EE, 0 0 20px rgba(34, 211, 238, 0.5)",
-        "glass": "0 8px 32px 0 rgba(31, 38, 135, 0.37)",
+        "glow-sky": "0 0 36px -10px rgba(56, 189, 248, 0.35)",
+        "glow-violet": "0 0 36px -10px rgba(139, 92, 246, 0.35)",
+        "card-elevated": "0 24px 64px -28px rgba(0, 0, 0, 0.9)",
       },
     },
   },

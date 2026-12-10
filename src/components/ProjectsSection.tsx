@@ -1,125 +1,217 @@
 import React, { useMemo, useState } from 'react';
-import { Github, ChevronDown, ChevronUp } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronRight,
+  ExternalLink,
+  Github,
+  Lock,
+} from 'lucide-react';
+import { Reveal, SectionHeading } from '@/components/motion/MotionPrimitives';
+import TiltCard from '@/components/motion/TiltCard';
+import ProjectDetailDialog from '@/components/ProjectDetailDialog';
+import { FeaturedProjectVisual } from '@/components/projects/FeaturedProjectVisual';
+import { CATEGORY_LABELS } from '@/constants/categories';
 import { projects } from '@/data/projects';
+import { projectAccentStyles } from '@/styles/projectColors';
+import { Project } from '@/types/project';
 
 const ProjectsSection = () => {
-  const [showOther, setShowOther] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const featuredProjects = useMemo(() => projects.filter((project) => project.tier === 'featured'), []);
-  const midLevelProjects = useMemo(() => projects.filter((project) => project.tier === 'mid'), []);
-  const otherProjects = useMemo(() => projects.filter((project) => project.tier === 'other'), []);
+  const featuredProjects = useMemo(
+    () =>
+      projects
+        .filter((project) => project.featured)
+        .sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99)),
+    []
+  );
 
   return (
-    <section id="projects" className="relative overflow-hidden bg-gradient-to-b from-[#0a0a14] to-[#08080f] px-6 py-24 md:px-10">
-      <div className="absolute -top-16 right-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
-      <div className="absolute bottom-0 left-0 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+    <section
+      id="projects"
+      className="relative border-t border-slate-900/80 bg-[#070910] py-24 sm:py-28"
+    >
+      <div className="container mx-auto px-4 sm:px-6">
+        <SectionHeading
+          eyebrow="Featured Showcases"
+          title="Flagship"
+          highlight="AI & Software Systems"
+          subtitle="Six completed featured builds spanning personal finance AI, bandit-driven LLM routing, cross-platform event engineering, workflow grids, genomic interpretation, and multimodal speech analysis."
+        />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="mb-14 text-center">
-          <h2 className="text-4xl font-bold text-white md:text-5xl">
-            Portfolio <span className="text-cyan-400">Projects</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-3xl text-white/70">
-            Curated for recruiters: flagship AI projects first, then mid-level full-stack work, followed by compact side builds.
-          </p>
-        </div>
+        <div className="space-y-8">
+          {featuredProjects.map((project, index) => {
+            const accent = projectAccentStyles[project.accent];
+            const isEven = index % 2 === 1;
 
-        <div className="mb-14">
-          <h3 className="mb-6 text-2xl font-semibold text-white">Featured Projects</h3>
-          <div className="grid gap-6 md:grid-cols-2">
-            {featuredProjects.slice(0, 6).map((project) => (
-              <article key={project.id} className="glass-card rounded-2xl border border-white/10 p-6">
-                <div className="mb-3 flex items-center justify-between">
-                  <h4 className="text-xl font-semibold text-white">{project.title}</h4>
-                  <span className="rounded-full bg-cyan-500/15 px-3 py-1 text-xs text-cyan-300">{project.category}</span>
-                </div>
-
-                <p className="text-sm leading-relaxed text-white/75">{project.description}</p>
-
-                {project.highlights && project.highlights.length > 0 && (
-                  <ul className="mt-4 space-y-2 text-sm text-white/80">
-                    {project.highlights.map((highlight) => (
-                      <li key={highlight}>- {highlight}</li>
-                    ))}
-                  </ul>
-                )}
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {project.techs.map((tech) => (
-                    <span key={tech} className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-xs text-white/70">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                {project.renameSuggestion && (
-                  <p className="mt-4 text-xs text-amber-300/90">Suggested repo rename: {project.renameSuggestion}</p>
-                )}
-
-                <div className="mt-6 flex gap-3">
-                  <Button asChild size="sm" className="bg-cyan-600 text-white hover:bg-cyan-700">
-                    <a href={project.codeUrl} target="_blank" rel="noopener noreferrer">
-                      <Github className="mr-2 h-4 w-4" />
-                      GitHub
-                    </a>
-                  </Button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="mb-14">
-          <h3 className="mb-6 text-2xl font-semibold text-white">Mid-Level Projects</h3>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {midLevelProjects.map((project) => (
-              <article key={project.id} className="rounded-xl border border-white/10 bg-black/30 p-5 backdrop-blur-sm">
-                <h4 className="text-lg font-semibold text-white">{project.title}</h4>
-                <p className="mt-2 text-sm text-white/70">{project.description}</p>
-                <div className="mt-4 flex gap-3">
-                  <a href={project.codeUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-cyan-300 hover:text-cyan-200">
-                    Source
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <button
-            type="button"
-            onClick={() => setShowOther((prev) => !prev)}
-            className="mb-4 flex items-center text-lg font-semibold text-white hover:text-cyan-300"
-          >
-            Other Projects
-            {showOther ? <ChevronUp className="ml-2 h-5 w-5" /> : <ChevronDown className="ml-2 h-5 w-5" />}
-          </button>
-
-          {showOther && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {otherProjects.map((project) => (
-                <article key={project.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <h4 className="text-base font-medium text-white">{project.title}</h4>
-                  <p className="mt-1 text-xs text-white/65">{project.description}</p>
-                  {project.renameSuggestion && (
-                    <p className="mt-2 text-xs text-amber-300/90">Rename: {project.renameSuggestion}</p>
-                  )}
-                  <a
-                    href={project.codeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-block text-sm text-cyan-300 hover:text-cyan-200"
+            return (
+              <Reveal key={project.id} delay={0.05}>
+                <TiltCard maxTilt={2.8}>
+                  <article
+                    className={`glass-panel relative overflow-hidden p-6 transition-colors sm:p-8 ${accent.border}`}
                   >
-                    Open Repo
-                  </a>
-                </article>
-              ))}
-            </div>
-          )}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accent.glow} opacity-65`}
+                    />
+
+                    <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+                      {/* Narrative & Engineering Details */}
+                      <div
+                        className={`lg:col-span-7 ${
+                          isEven ? 'lg:order-2' : 'lg:order-1'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="font-mono text-xs font-semibold text-slate-500">
+                            0{index + 1}
+                          </span>
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${accent.badge}`}
+                          >
+                            {CATEGORY_LABELS[project.category]}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
+                            <CheckCircle2 className="h-3 w-3" />
+                            {project.status}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem]">
+                          {project.title}
+                        </h3>
+                        {project.subtitle && (
+                          <p className={`mt-1 text-sm font-medium ${accent.text}`}>
+                            {project.subtitle}
+                          </p>
+                        )}
+
+                        <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                          {project.description}
+                        </p>
+
+                        {(project.problem || project.howItWorks) && (
+                          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                            {project.problem && (
+                              <div className="rounded-xl border border-slate-800/80 bg-[#070910]/75 p-3.5">
+                                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                                  Problem
+                                </p>
+                                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                                  {project.problem}
+                                </p>
+                              </div>
+                            )}
+                            {project.howItWorks && (
+                              <div className="rounded-xl border border-slate-800/80 bg-[#070910]/75 p-3.5">
+                                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                                  How It Works
+                                </p>
+                                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                                  {project.howItWorks}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <ul className="mt-4 space-y-1.5">
+                          {project.highlights.map((highlight) => (
+                            <li
+                              key={highlight}
+                              className="flex items-start gap-2 text-xs leading-relaxed text-slate-300 sm:text-sm"
+                            >
+                              <span
+                                className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${accent.dot}`}
+                              />
+                              <span>{highlight}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {(project.disclaimer || project.repoNote) && (
+                          <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[11px] leading-relaxed text-amber-200/90">
+                            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                            <span>{project.disclaimer ?? project.repoNote}</span>
+                          </p>
+                        )}
+
+                        <div className="mt-5 flex flex-wrap gap-1.5">
+                          {project.technologies.map((tech) => (
+                            <span key={tech} className="tech-pill">
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-4">
+                          {project.githubUrl ? (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#070910] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-sky-400/50 hover:text-sky-300"
+                            >
+                              <Github className="h-3.5 w-3.5" />
+                              GitHub Repository
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#070910] px-3.5 py-2 font-mono text-[11px] text-slate-400">
+                              <Lock className="h-3.5 w-3.5" />
+                              Repository visibility pending
+                            </span>
+                          )}
+
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/30 bg-sky-400/10 px-3.5 py-2 text-xs font-medium text-sky-300 hover:bg-sky-400/20"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                              Live Demo
+                            </a>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProject(project)}
+                            className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-slate-300 transition-colors hover:text-sky-300"
+                          >
+                            Deep Dive
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Domain-Specific Interactive Visual */}
+                      <div
+                        className={`lg:col-span-5 ${
+                          isEven ? 'lg:order-1' : 'lg:order-2'
+                        }`}
+                      >
+                        <FeaturedProjectVisual kind={project.visualKind} />
+                      </div>
+                    </div>
+                  </article>
+                </TiltCard>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
+
+      <ProjectDetailDialog
+        project={selectedProject}
+        open={selectedProject !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedProject(null);
+        }}
+      />
     </section>
   );
 };

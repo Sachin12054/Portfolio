@@ -1,38 +1,48 @@
+import { ProjectAccent } from '@/types/project';
 
-export const colorStyles = {
-  blue: {
-    border: "from-blue-500 to-blue-600",
-    glow: "shadow-blue-500/20",
-    accent: "bg-blue-500",
-    text: "text-blue-400",
-    lightBg: "bg-blue-500/10"
+export const projectAccentStyles: Record<
+  ProjectAccent,
+  {
+    badge: string;
+    border: string;
+    dot: string;
+    text: string;
+    glow: string;
+  }
+> = {
+  sky: {
+    badge: 'border-sky-400/30 bg-sky-400/10 text-sky-300',
+    border: 'hover:border-sky-400/45',
+    dot: 'bg-sky-400',
+    text: 'text-sky-400',
+    glow: 'from-sky-500/15 via-transparent to-transparent',
   },
-  magenta: {
-    border: "from-fuchsia-500 to-purple-600",
-    glow: "shadow-fuchsia-500/20",
-    accent: "bg-fuchsia-500",
-    text: "text-fuchsia-400",
-    lightBg: "bg-fuchsia-500/10"
+  violet: {
+    badge: 'border-violet-400/30 bg-violet-400/10 text-violet-300',
+    border: 'hover:border-violet-400/45',
+    dot: 'bg-violet-400',
+    text: 'text-violet-400',
+    glow: 'from-violet-500/15 via-transparent to-transparent',
   },
   cyan: {
-    border: "from-cyan-400 to-teal-500",
-    glow: "shadow-cyan-400/20",
-    accent: "bg-cyan-400",
-    text: "text-cyan-400",
-    lightBg: "bg-cyan-400/10"
+    badge: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300',
+    border: 'hover:border-cyan-400/45',
+    dot: 'bg-cyan-400',
+    text: 'text-cyan-400',
+    glow: 'from-cyan-500/15 via-transparent to-transparent',
   },
-  green: {
-    border: "from-emerald-400 to-green-500",
-    glow: "shadow-emerald-400/20",
-    accent: "bg-emerald-400",
-    text: "text-emerald-400",
-    lightBg: "bg-emerald-400/10"
+  emerald: {
+    badge: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
+    border: 'hover:border-emerald-400/45',
+    dot: 'bg-emerald-400',
+    text: 'text-emerald-400',
+    glow: 'from-emerald-500/15 via-transparent to-transparent',
   },
-  orange: {
-    border: "from-orange-400 to-amber-500",
-    glow: "shadow-orange-400/20",
-    accent: "bg-orange-400",
-    text: "text-orange-400",
-    lightBg: "bg-orange-400/10"
-  }
-} as const;
+  amber: {
+    badge: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
+    border: 'hover:border-amber-400/45',
+    dot: 'bg-amber-400',
+    text: 'text-amber-400',
+    glow: 'from-amber-500/15 via-transparent to-transparent',
+  },
+};
